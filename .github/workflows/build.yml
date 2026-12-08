@@ -382,6 +382,17 @@ jobs:
 
           echo "REMOTE_BRANCH=$REMOTE_BRANCH" >> $GITHUB_ENV
 
+      - name: 固定内核版本串（与原厂逐字符一致）
+        working-directory: ${{ env.KERNEL_ROOT }}
+        run: |
+          cat > common/scripts/setlocalversion <<'EOS'
+          #!/bin/sh
+          echo "-android14-11-g14047afecd8b-ab16012876"
+          EOS
+          chmod +x common/scripts/setlocalversion
+          grep -n "^EXTRAVERSION" common/Makefile | head -3
+          echo "setlocalversion 已固定"
+
       - name: 提取实际子版本号
         run: |
           ACTUAL_SUBLEVEL="${{ inputs.sub_level }}"
