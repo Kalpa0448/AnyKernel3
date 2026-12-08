@@ -382,17 +382,6 @@ jobs:
 
           echo "REMOTE_BRANCH=$REMOTE_BRANCH" >> $GITHUB_ENV
 
-      - name: 固定内核版本串（与原厂逐字符一致）
-        working-directory: ${{ env.KERNEL_ROOT }}
-        run: |
-          cat > common/scripts/setlocalversion <<'EOS'
-          #!/bin/sh
-          echo "-android14-11-g14047afecd8b-ab16012876"
-          EOS
-          chmod +x common/scripts/setlocalversion
-          grep -n "^EXTRAVERSION" common/Makefile | head -3
-          echo "setlocalversion 已固定"
-
       - name: 提取实际子版本号
         run: |
           ACTUAL_SUBLEVEL="${{ inputs.sub_level }}"
@@ -1752,7 +1741,7 @@ jobs:
             esac
 
             if [ "${{ inputs.kernel_version }}" = "6.1" ]; then
-              KMI_LOCAL="-${KMI_TAG}-g${GHASH}-${BID}-4k"
+              KMI_LOCAL="-android14-11-g14047afecd8b-ab16012876"  # fixed to match stock vermagic
               sed -i "\$s|echo \"\$res\"|echo \"${KMI_LOCAL}\"|" ./scripts/setlocalversion 2>/dev/null || true
               sed -i "/^CONFIG_LOCALVERSION=/ s/=\"[^\"]*\"/=\"${KMI_LOCAL}\"/" ./arch/arm64/configs/gki_defconfig 2>/dev/null || true
             else
