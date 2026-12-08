@@ -1,3 +1,11 @@
+> [!IMPORTANT]
+> **本 fork 的定制说明（Xiaomi 14 Pro / shennong）**
+>
+> 本仓库已被裁剪并为 **Xiaomi 14 Pro（shennong, SM8650, Android 17）** 做了 5 处定制，用于给 Droidspaces 容器运行时启用所需内核能力。
+> **直接运行 `内核构建 - Android 14 (6.1)` 工作流即可**，参数见文档。
+>
+> 📄 完整记录（环境、失败原因、参数、自检、回滚）：[docs/shennong-droidspaces.md](docs/shennong-droidspaces.md)
+
 <div align="center">
 
 # GKI KernelSU SUSFS
