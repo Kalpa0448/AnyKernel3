@@ -1768,6 +1768,23 @@ jobs:
             fi
           fi
 
+      - name: 追加 Droidspaces 可选特性（USER_NS / MACVLAN / IPv6 NAT）
+        working-directory: ${{ env.KERNEL_ROOT }}
+        run: |
+          cd ./common
+          for C in CONFIG_USER_NS CONFIG_MACVLAN CONFIG_IP6_NF_NAT CONFIG_IP6_NF_TARGET_MASQUERADE; do
+            if grep -q "^$C=y" arch/arm64/configs/gki_defconfig; then
+              echo "$C 已存在"
+            elif grep -q "^# $C is not set" arch/arm64/configs/gki_defconfig; then
+              sed -i "s/^# $C is not set/$C=y/" arch/arm64/configs/gki_defconfig
+              echo "$C 已启用"
+            else
+              echo "$C=y" >> arch/arm64/configs/gki_defconfig
+              echo "$C 已追加"
+            fi
+          done
+          grep -E "^CONFIG_(USER_NS|MACVLAN|IP6_NF_NAT|IP6_NF_TARGET_MASQUERADE)=" arch/arm64/configs/gki_defconfig || true
+
       - name: 设置自定义构建时间
         shell: bash
         env:
