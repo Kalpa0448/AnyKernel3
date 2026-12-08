@@ -382,6 +382,24 @@ jobs:
 
           echo "REMOTE_BRANCH=$REMOTE_BRANCH" >> $GITHUB_ENV
 
+      - name: 锁定内核源码提交（对齐原厂 14047afecd8b）
+        working-directory: ${{ env.KERNEL_ROOT }}
+        run: |
+          cd common
+          for D in 800 2000 4000 8000 16000; do
+            git fetch --depth=$D origin >/dev/null 2>&1 || true
+            if git cat-file -e 14047afecd8b^{commit} 2>/dev/null; then
+              echo "已获取目标提交（depth=$D）"
+              break
+            fi
+          done
+          if git cat-file -e 14047afecd8b^{commit} 2>/dev/null; then
+            git checkout -q 14047afecd8b
+            echo "HEAD -> $(git log -1 --format='%h %cd %s' --date=short)"
+          else
+            echo "::warning::未能获取 14047afecd8b，保持分支 HEAD"
+          fi
+
       - name: 提取实际子版本号
         run: |
           ACTUAL_SUBLEVEL="${{ inputs.sub_level }}"
