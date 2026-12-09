@@ -1,7 +1,7 @@
 # 小米 14 Pro (shennong) GKI 内核编译 —— 启用 Droidspaces 容器支持
 
 > 本文记录在 **Xiaomi 14 Pro / SM8650 / Android 17 (HyperOS OS4)** 上，为 Droidspaces 容器运行时重新编译 GKI 内核的完整过程、失败原因与可复现参数。
-> 目标是在**保留原厂 Root（SukiSU-Nova）、用户数据与现有功能**的前提下，只增加容器所需的内核能力。
+> 目标是在**保留现有 Root（SukiSU-Nova，由第三方内核提供）、用户数据与现有功能**的前提下，只增加容器所需的内核能力。
 
 ---
 
@@ -19,11 +19,17 @@
 | Root | KernelSU（SukiSU-Nova，`CONFIG_KSU=y` + `init_boot` 内 LKM）|
 | SELinux | Enforcing |
 
+> [!NOTE]
+> **术语说明：本文中的「参考内核」指什么**
+>
+> 设备上实际运行的内核**不是小米出厂内核**，而是一位第三方开发者编译的 GKI 内核（SukiSU-Nova 构建号 35138，`CONFIG_KSU=y` + SUSFS + BBG），刷入后可正常开机，Root 也由它提供。
+> 排查开始时，用户的内核已被这版替换，因此**本文所有配置对比、版本串对齐、源码提交锁定，都是以这版「能开机的参考内核」为基准**，而不是以小米出厂内核为基准。
+
 ---
 
 ## 2. 为什么不能直接用 AOSP GKI 源码编译
 
-原厂内核并非纯 AOSP GKI，带有以下**源码树中不存在的私有特性**：
+设备上运行的参考内核并非纯 AOSP GKI，带有以下**AOSP 源码树中不存在的私有特性**：
 
 | 配置 | 作用 | AOSP 6.1 树 |
 |---|---|---|
@@ -63,8 +69,8 @@ init: Service 'vendor-qti-media-c2audio-hal-1-0' (pid xxx) received SIGSYS
 | 问题 | 表现 |
 |---|---|
 | 版本串与设备不一致，例如 `6.1.157-android14-11-g9cfe9559757b8-ab10021659-4k` | `vendor_boot` 一阶段模块 vermagic 校验失败 |
-| `CONFIG_ZRAM` / `CONFIG_ZSMALLOC` 被编成内建 `y`（原厂为模块 `m`）| 早期启动阶段异常 |
-| 内核源码未锁定到设备对应提交 | 代码行为与原厂不同 |
+| `CONFIG_ZRAM` / `CONFIG_ZSMALLOC` 被编成内建 `y`（参考内核为模块 `m`）| 早期启动阶段异常 |
+| 内核源码未锁定到参考内核对应提交 | 代码行为与参考内核不同 |
 
 **实测**：仅修正版本串（第 2 版）仍然卡第一屏；同时**锁定源码提交 `14047afecd8b`** 且**将 ZRAM/ZSMALLOC 改回 `m`** 后（B 版）才正常开机。
 
@@ -160,7 +166,7 @@ su -c '/data/local/Droidspaces/bin/droidspaces check'
 
 ## 7. 回滚方法
 
-刷机前务必备份分区（`dd` 或 root 下 `cp`）：
+刷机前务必备份分区（`dd` 或 root 下 `cp`）。注意：这里的 `boot_a_stock.img` 实际保存的是**那版可正常开机的第三方内核**，文件名沿用习惯叫法：
 
 ```bash
 su -c 'cp /dev/block/by-name/boot_a      /sdcard/boot_a_stock.img'
